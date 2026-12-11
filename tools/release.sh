@@ -138,9 +138,14 @@ case "$TAG" in
     # Prereleases stop here: the apt repo serves the latest PUBLISHED
     # release, which excludes prereleases, so rebuilding it would just
     # re-sign and redeploy the previous stable.
+    # The apt repository serves every Bike Shaving package, so it's built
+    # from bikeshaving/bikeshaving.org, as the tap is cloned above.
     echo "== Apt repository (GPG passphrase)"
-    ./tools/apt/build.sh
-    (cd tools/apt && npx wrangler deploy)
+    site=$(mktemp -d)
+    gh repo clone bikeshaving/bikeshaving.org "$site" -- -q
+    "$site/apt/build.sh"
+    (cd "$site/apt" && npx wrangler deploy)
+    rm -rf "$site"
     ;;
 esac
 
